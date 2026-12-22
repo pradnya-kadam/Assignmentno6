@@ -1,0 +1,1513 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyOPH1I9If6tfGWPU0cqIGNj",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/pradnya-kadam/Assignmentno6/blob/main/assignmentno9\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 46,
+      "metadata": {
+        "id": "Gt4pJeXBYCBI"
+      },
+      "outputs": [],
+      "source": [
+        "import numpy as np\n",
+        "import pandas as pd"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import files\n",
+        "\n",
+        "df = files.upload()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 73
+        },
+        "id": "BOQKamJ4aZKC",
+        "outputId": "13769217-5c13-4a57-874b-e47545b9240a"
+      },
+      "execution_count": 52,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.HTML object>"
+            ],
+            "text/html": [
+              "\n",
+              "     <input type=\"file\" id=\"files-99d51ebf-568f-47f5-b744-038d0b0d0c45\" name=\"files[]\" multiple disabled\n",
+              "        style=\"border:none\" />\n",
+              "     <output id=\"result-99d51ebf-568f-47f5-b744-038d0b0d0c45\">\n",
+              "      Upload widget is only available when the cell has been executed in the\n",
+              "      current browser session. Please rerun this cell to enable.\n",
+              "      </output>\n",
+              "      <script>// Copyright 2017 Google LLC\n",
+              "//\n",
+              "// Licensed under the Apache License, Version 2.0 (the \"License\");\n",
+              "// you may not use this file except in compliance with the License.\n",
+              "// You may obtain a copy of the License at\n",
+              "//\n",
+              "//      http://www.apache.org/licenses/LICENSE-2.0\n",
+              "//\n",
+              "// Unless required by applicable law or agreed to in writing, software\n",
+              "// distributed under the License is distributed on an \"AS IS\" BASIS,\n",
+              "// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n",
+              "// See the License for the specific language governing permissions and\n",
+              "// limitations under the License.\n",
+              "\n",
+              "/**\n",
+              " * @fileoverview Helpers for google.colab Python module.\n",
+              " */\n",
+              "(function(scope) {\n",
+              "function span(text, styleAttributes = {}) {\n",
+              "  const element = document.createElement('span');\n",
+              "  element.textContent = text;\n",
+              "  for (const key of Object.keys(styleAttributes)) {\n",
+              "    element.style[key] = styleAttributes[key];\n",
+              "  }\n",
+              "  return element;\n",
+              "}\n",
+              "\n",
+              "// Max number of bytes which will be uploaded at a time.\n",
+              "const MAX_PAYLOAD_SIZE = 100 * 1024;\n",
+              "\n",
+              "function _uploadFiles(inputId, outputId) {\n",
+              "  const steps = uploadFilesStep(inputId, outputId);\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  // Cache steps on the outputElement to make it available for the next call\n",
+              "  // to uploadFilesContinue from Python.\n",
+              "  outputElement.steps = steps;\n",
+              "\n",
+              "  return _uploadFilesContinue(outputId);\n",
+              "}\n",
+              "\n",
+              "// This is roughly an async generator (not supported in the browser yet),\n",
+              "// where there are multiple asynchronous steps and the Python side is going\n",
+              "// to poll for completion of each step.\n",
+              "// This uses a Promise to block the python side on completion of each step,\n",
+              "// then passes the result of the previous step as the input to the next step.\n",
+              "function _uploadFilesContinue(outputId) {\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  const steps = outputElement.steps;\n",
+              "\n",
+              "  const next = steps.next(outputElement.lastPromiseValue);\n",
+              "  return Promise.resolve(next.value.promise).then((value) => {\n",
+              "    // Cache the last promise value to make it available to the next\n",
+              "    // step of the generator.\n",
+              "    outputElement.lastPromiseValue = value;\n",
+              "    return next.value.response;\n",
+              "  });\n",
+              "}\n",
+              "\n",
+              "/**\n",
+              " * Generator function which is called between each async step of the upload\n",
+              " * process.\n",
+              " * @param {string} inputId Element ID of the input file picker element.\n",
+              " * @param {string} outputId Element ID of the output display.\n",
+              " * @return {!Iterable<!Object>} Iterable of next steps.\n",
+              " */\n",
+              "function* uploadFilesStep(inputId, outputId) {\n",
+              "  const inputElement = document.getElementById(inputId);\n",
+              "  inputElement.disabled = false;\n",
+              "\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  outputElement.innerHTML = '';\n",
+              "\n",
+              "  const pickedPromise = new Promise((resolve) => {\n",
+              "    inputElement.addEventListener('change', (e) => {\n",
+              "      resolve(e.target.files);\n",
+              "    });\n",
+              "  });\n",
+              "\n",
+              "  const cancel = document.createElement('button');\n",
+              "  inputElement.parentElement.appendChild(cancel);\n",
+              "  cancel.textContent = 'Cancel upload';\n",
+              "  const cancelPromise = new Promise((resolve) => {\n",
+              "    cancel.onclick = () => {\n",
+              "      resolve(null);\n",
+              "    };\n",
+              "  });\n",
+              "\n",
+              "  // Wait for the user to pick the files.\n",
+              "  const files = yield {\n",
+              "    promise: Promise.race([pickedPromise, cancelPromise]),\n",
+              "    response: {\n",
+              "      action: 'starting',\n",
+              "    }\n",
+              "  };\n",
+              "\n",
+              "  cancel.remove();\n",
+              "\n",
+              "  // Disable the input element since further picks are not allowed.\n",
+              "  inputElement.disabled = true;\n",
+              "\n",
+              "  if (!files) {\n",
+              "    return {\n",
+              "      response: {\n",
+              "        action: 'complete',\n",
+              "      }\n",
+              "    };\n",
+              "  }\n",
+              "\n",
+              "  for (const file of files) {\n",
+              "    const li = document.createElement('li');\n",
+              "    li.append(span(file.name, {fontWeight: 'bold'}));\n",
+              "    li.append(span(\n",
+              "        `(${file.type || 'n/a'}) - ${file.size} bytes, ` +\n",
+              "        `last modified: ${\n",
+              "            file.lastModifiedDate ? file.lastModifiedDate.toLocaleDateString() :\n",
+              "                                    'n/a'} - `));\n",
+              "    const percent = span('0% done');\n",
+              "    li.appendChild(percent);\n",
+              "\n",
+              "    outputElement.appendChild(li);\n",
+              "\n",
+              "    const fileDataPromise = new Promise((resolve) => {\n",
+              "      const reader = new FileReader();\n",
+              "      reader.onload = (e) => {\n",
+              "        resolve(e.target.result);\n",
+              "      };\n",
+              "      reader.readAsArrayBuffer(file);\n",
+              "    });\n",
+              "    // Wait for the data to be ready.\n",
+              "    let fileData = yield {\n",
+              "      promise: fileDataPromise,\n",
+              "      response: {\n",
+              "        action: 'continue',\n",
+              "      }\n",
+              "    };\n",
+              "\n",
+              "    // Use a chunked sending to avoid message size limits. See b/62115660.\n",
+              "    let position = 0;\n",
+              "    do {\n",
+              "      const length = Math.min(fileData.byteLength - position, MAX_PAYLOAD_SIZE);\n",
+              "      const chunk = new Uint8Array(fileData, position, length);\n",
+              "      position += length;\n",
+              "\n",
+              "      const base64 = btoa(String.fromCharCode.apply(null, chunk));\n",
+              "      yield {\n",
+              "        response: {\n",
+              "          action: 'append',\n",
+              "          file: file.name,\n",
+              "          data: base64,\n",
+              "        },\n",
+              "      };\n",
+              "\n",
+              "      let percentDone = fileData.byteLength === 0 ?\n",
+              "          100 :\n",
+              "          Math.round((position / fileData.byteLength) * 100);\n",
+              "      percent.textContent = `${percentDone}% done`;\n",
+              "\n",
+              "    } while (position < fileData.byteLength);\n",
+              "  }\n",
+              "\n",
+              "  // All done.\n",
+              "  yield {\n",
+              "    response: {\n",
+              "      action: 'complete',\n",
+              "    }\n",
+              "  };\n",
+              "}\n",
+              "\n",
+              "scope.google = scope.google || {};\n",
+              "scope.google.colab = scope.google.colab || {};\n",
+              "scope.google.colab._files = {\n",
+              "  _uploadFiles,\n",
+              "  _uploadFilesContinue,\n",
+              "};\n",
+              "})(self);\n",
+              "</script> "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Saving bakery_sales_dataset.csv to bakery_sales_dataset (2).csv\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "eqvCWpwWd3tC",
+        "outputId": "4283b503-e37d-4c4c-9a79-426b84fad341"
+      },
+      "execution_count": 53,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "{'bakery_sales_dataset (2).csv': b'Order_ID,Product_Name,Category,Size,Unit_Price_INR,Quantity_Sold,Stock_Remaining,Order_Channel,Order_Date\\n1,Chocolate Truffle,Cake,Small,450.0,2.0,8.0,Walk-in,2026-12-01\\n2,Black Forest,Cake,Medium,650.0,1.0,6.0,Online,2026-12-01\\n3,Vanilla,Cake,Small,350.0,3.0,10.0,Walk-in,2026-12-02\\n4,Red Velvet,Cake,Large,1200.0,1.0,4.0,Online,2026-12-02\\n5,Butterscotch,Cake,Medium,700.0,2.0,7.0,Phone,2026-12-03\\n6,Pineapple,Cake,Small,400.0,2.0,9.0,Walk-in,2026-12-03\\n7,Cheesecake,Cake,Medium,900.0,1.0,3.0,Online,2026-12-04\\n8,Strawberry,Cake,Large,1100.0,1.0,5.0,Walk-in,2026-12-04\\n9,Chocolate Cupcake,Cupcake,Single,80.0,12.0,30.0,Walk-in,2026-12-05\\n10,Blueberry Muffin,Muffin,Single,90.0,8.0,24.0,Online,2026-12-05\\n11,Brownie,Dessert,Single,120.0,10.0,20.0,Walk-in,2026-12-06\\n12,Donut,Pastry,Single,70.0,15.0,35.0,Phone,2026-12-06\\n13,Chocolate Truffle,Cake,Medium,750.0,1.0,5.0,Online,2026-12-07\\n14,Black Forest,Cake,Large,950.0,1.0,3.0,Walk-in,2026-12-07\\n15,Vanilla,Cake,Medium,600.0,2.0,8.0,Phone,2026-12-08\\n16,Red Velvet,Cake,Small,700.0,2.0,6.0,Online,2026-12-08\\n17,Butterscotch,Cake,Large,1050.0,1.0,4.0,Walk-in,2026-12-09\\n18,Pineapple,Cake,Medium,650.0,2.0,7.0,Online,2026-12-09\\n19,Cheesecake,Cake,Large,1400.0,1.0,2.0,Phone,2026-12-10\\n20,Strawberry,Cake,Medium,800.0,1.0,6.0,Walk-in,2026-12-10\\n21,Chocolate Cupcake,Cupcake,Single,85.0,10.0,25.0,Online,2026-12-11\\n22,Blueberry Muffin,Muffin,Single,95.0,6.0,18.0,Walk-in,2026-12-11\\n23,Brownie,Dessert,Single,130.0,8.0,16.0,Phone,2026-12-12\\n24,Donut,Pastry,Single,75.0,12.0,28.0,Online,2026-12-12\\n25,Chocolate Truffle,Cake,Large,1300.0,1.0,3.0,Online,2026-12-13\\n26,Black Forest,Cake,Medium,700.0,2.0,5.0,Walk-in,2026-12-13\\n27,Vanilla,Cake,Large,900.0,1.0,4.0,Phone,2026-12-14\\n28,Red Velvet,Cake,Medium,,1.0,5.0,Online,2026-12-14\\n29,Butterscotch,Cake,Small,500.0,,7.0,Walk-in,2026-12-15\\n30,Pineapple,Cake,Large,1000.0,1.0,,Phone,2026-12-15\\n31,Cheesecake,Cake,Small,550.0,2.0,4.0,,2026-12-16\\n32,Strawberry,Cake,Large,1150.0,1.0,3.0,Online,2026-12-16\\n33,Chocolate Cupcake,Cupcake,Single,80.0,15.0,,Walk-in,2026-12-17\\n34,Blueberry Muffin,Muffin,Single,,7.0,20.0,Online,2026-12-17\\n35,Brownie,Dessert,Single,125.0,,14.0,Phone,2026-12-18\\n36,Donut,Pastry,Single,72.0,14.0,30.0,Walk-in,2026-12-18\\n37,Chocolate Truffle,Cake,Medium,780.0,2.0,4.0,Online,2026-12-19\\n38,Black Forest,Cake,Small,480.0,2.0,8.0,Phone,2026-12-19\\n39,Vanilla,Cake,Small,360.0,3.0,9.0,Walk-in,2026-12-20\\n40,Red Velvet,Cake,Large,1250.0,1.0,2.0,Online,2026-12-20\\n'}"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 53
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import io\n",
+        "\n",
+        "# Convert the uploaded dictionary data into a pandas DataFrame using the correct key\n",
+        "df = pd.read_csv(io.BytesIO(df['bakery_sales_dataset (2).csv']))\n",
+        "\n",
+        "# Access the shape property\n",
+        "df.shape"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "2k2DHlaBeP3a",
+        "outputId": "eed2cc95-6cd7-4080-8442-58dbef6a0aa1"
+      },
+      "execution_count": 56,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "(40, 9)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 56
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.columns.tolist()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "v389kcbFf5uZ",
+        "outputId": "a49b2371-8555-488d-e84f-31c634e94a95"
+      },
+      "execution_count": 57,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "['Order_ID',\n",
+              " 'Product_Name',\n",
+              " 'Category',\n",
+              " 'Size',\n",
+              " 'Unit_Price_INR',\n",
+              " 'Quantity_Sold',\n",
+              " 'Stock_Remaining',\n",
+              " 'Order_Channel',\n",
+              " 'Order_Date']"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 57
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.info()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "QrYLqh9HgbOS",
+        "outputId": "cc118ba1-5eff-47dc-a639-2bacb1b97788"
+      },
+      "execution_count": 58,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "RangeIndex: 40 entries, 0 to 39\n",
+            "Data columns (total 9 columns):\n",
+            " #   Column           Non-Null Count  Dtype  \n",
+            "---  ------           --------------  -----  \n",
+            " 0   Order_ID         40 non-null     int64  \n",
+            " 1   Product_Name     40 non-null     object \n",
+            " 2   Category         40 non-null     object \n",
+            " 3   Size             40 non-null     object \n",
+            " 4   Unit_Price_INR   38 non-null     float64\n",
+            " 5   Quantity_Sold    38 non-null     float64\n",
+            " 6   Stock_Remaining  38 non-null     float64\n",
+            " 7   Order_Channel    39 non-null     object \n",
+            " 8   Order_Date       40 non-null     object \n",
+            "dtypes: float64(3), int64(1), object(5)\n",
+            "memory usage: 2.9+ KB\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.head(10)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 363
+        },
+        "id": "H-2sScBIg4rX",
+        "outputId": "0c4f64e2-fe07-4118-b03b-5a3e68c2a955"
+      },
+      "execution_count": 59,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "   Order_ID       Product_Name Category    Size  Unit_Price_INR  \\\n",
+              "0         1  Chocolate Truffle     Cake   Small           450.0   \n",
+              "1         2       Black Forest     Cake  Medium           650.0   \n",
+              "2         3            Vanilla     Cake   Small           350.0   \n",
+              "3         4         Red Velvet     Cake   Large          1200.0   \n",
+              "4         5       Butterscotch     Cake  Medium           700.0   \n",
+              "5         6          Pineapple     Cake   Small           400.0   \n",
+              "6         7         Cheesecake     Cake  Medium           900.0   \n",
+              "7         8         Strawberry     Cake   Large          1100.0   \n",
+              "8         9  Chocolate Cupcake  Cupcake  Single            80.0   \n",
+              "9        10   Blueberry Muffin   Muffin  Single            90.0   \n",
+              "\n",
+              "   Quantity_Sold  Stock_Remaining Order_Channel  Order_Date  \n",
+              "0            2.0              8.0       Walk-in  2026-12-01  \n",
+              "1            1.0              6.0        Online  2026-12-01  \n",
+              "2            3.0             10.0       Walk-in  2026-12-02  \n",
+              "3            1.0              4.0        Online  2026-12-02  \n",
+              "4            2.0              7.0         Phone  2026-12-03  \n",
+              "5            2.0              9.0       Walk-in  2026-12-03  \n",
+              "6            1.0              3.0        Online  2026-12-04  \n",
+              "7            1.0              5.0       Walk-in  2026-12-04  \n",
+              "8           12.0             30.0       Walk-in  2026-12-05  \n",
+              "9            8.0             24.0        Online  2026-12-05  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-2074365b-1830-41b8-a680-2ace9e0653f0\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>Order_ID</th>\n",
+              "      <th>Product_Name</th>\n",
+              "      <th>Category</th>\n",
+              "      <th>Size</th>\n",
+              "      <th>Unit_Price_INR</th>\n",
+              "      <th>Quantity_Sold</th>\n",
+              "      <th>Stock_Remaining</th>\n",
+              "      <th>Order_Channel</th>\n",
+              "      <th>Order_Date</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>1</td>\n",
+              "      <td>Chocolate Truffle</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Small</td>\n",
+              "      <td>450.0</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>8.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-01</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>2</td>\n",
+              "      <td>Black Forest</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Medium</td>\n",
+              "      <td>650.0</td>\n",
+              "      <td>1.0</td>\n",
+              "      <td>6.0</td>\n",
+              "      <td>Online</td>\n",
+              "      <td>2026-12-01</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>3</td>\n",
+              "      <td>Vanilla</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Small</td>\n",
+              "      <td>350.0</td>\n",
+              "      <td>3.0</td>\n",
+              "      <td>10.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-02</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>4</td>\n",
+              "      <td>Red Velvet</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Large</td>\n",
+              "      <td>1200.0</td>\n",
+              "      <td>1.0</td>\n",
+              "      <td>4.0</td>\n",
+              "      <td>Online</td>\n",
+              "      <td>2026-12-02</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>5</td>\n",
+              "      <td>Butterscotch</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Medium</td>\n",
+              "      <td>700.0</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>7.0</td>\n",
+              "      <td>Phone</td>\n",
+              "      <td>2026-12-03</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>5</th>\n",
+              "      <td>6</td>\n",
+              "      <td>Pineapple</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Small</td>\n",
+              "      <td>400.0</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>9.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-03</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>6</th>\n",
+              "      <td>7</td>\n",
+              "      <td>Cheesecake</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Medium</td>\n",
+              "      <td>900.0</td>\n",
+              "      <td>1.0</td>\n",
+              "      <td>3.0</td>\n",
+              "      <td>Online</td>\n",
+              "      <td>2026-12-04</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>7</th>\n",
+              "      <td>8</td>\n",
+              "      <td>Strawberry</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Large</td>\n",
+              "      <td>1100.0</td>\n",
+              "      <td>1.0</td>\n",
+              "      <td>5.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-04</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>8</th>\n",
+              "      <td>9</td>\n",
+              "      <td>Chocolate Cupcake</td>\n",
+              "      <td>Cupcake</td>\n",
+              "      <td>Single</td>\n",
+              "      <td>80.0</td>\n",
+              "      <td>12.0</td>\n",
+              "      <td>30.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-05</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>9</th>\n",
+              "      <td>10</td>\n",
+              "      <td>Blueberry Muffin</td>\n",
+              "      <td>Muffin</td>\n",
+              "      <td>Single</td>\n",
+              "      <td>90.0</td>\n",
+              "      <td>8.0</td>\n",
+              "      <td>24.0</td>\n",
+              "      <td>Online</td>\n",
+              "      <td>2026-12-05</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-2074365b-1830-41b8-a680-2ace9e0653f0')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-2074365b-1830-41b8-a680-2ace9e0653f0 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-2074365b-1830-41b8-a680-2ace9e0653f0');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 40,\n  \"fields\": [\n    {\n      \"column\": \"Order_ID\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 11,\n        \"min\": 1,\n        \"max\": 40,\n        \"num_unique_values\": 40,\n        \"samples\": [\n          20,\n          17,\n          16\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Product_Name\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 12,\n        \"samples\": [\n          \"Brownie\",\n          \"Blueberry Muffin\",\n          \"Chocolate Truffle\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Category\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"Cupcake\",\n          \"Pastry\",\n          \"Muffin\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Size\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          \"Medium\",\n          \"Single\",\n          \"Small\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Unit_Price_INR\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 412.70783634337727,\n        \"min\": 70.0,\n        \"max\": 1400.0,\n        \"num_unique_values\": 33,\n        \"samples\": [\n          360.0,\n          1050.0,\n          1150.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Quantity_Sold\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 4.54126018817776,\n        \"min\": 1.0,\n        \"max\": 15.0,\n        \"num_unique_values\": 10,\n        \"samples\": [\n          7.0,\n          1.0,\n          10.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Stock_Remaining\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 9.241235130789175,\n        \"min\": 2.0,\n        \"max\": 35.0,\n        \"num_unique_values\": 18,\n        \"samples\": [\n          8.0,\n          6.0,\n          30.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Order_Channel\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"Walk-in\",\n          \"Online\",\n          \"Phone\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Order_Date\",\n      \"properties\": {\n        \"dtype\": \"object\",\n        \"num_unique_values\": 20,\n        \"samples\": [\n          \"2026-12-01\",\n          \"2026-12-18\",\n          \"2026-12-16\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 59
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.tail()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 206
+        },
+        "id": "-__Wtaw-hDqf",
+        "outputId": "4658acc3-9205-4ef7-9f44-bc738f6bbfa6"
+      },
+      "execution_count": 60,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "    Order_ID       Product_Name Category    Size  Unit_Price_INR  \\\n",
+              "35        36              Donut   Pastry  Single            72.0   \n",
+              "36        37  Chocolate Truffle     Cake  Medium           780.0   \n",
+              "37        38       Black Forest     Cake   Small           480.0   \n",
+              "38        39            Vanilla     Cake   Small           360.0   \n",
+              "39        40         Red Velvet     Cake   Large          1250.0   \n",
+              "\n",
+              "    Quantity_Sold  Stock_Remaining Order_Channel  Order_Date  \n",
+              "35           14.0             30.0       Walk-in  2026-12-18  \n",
+              "36            2.0              4.0        Online  2026-12-19  \n",
+              "37            2.0              8.0         Phone  2026-12-19  \n",
+              "38            3.0              9.0       Walk-in  2026-12-20  \n",
+              "39            1.0              2.0        Online  2026-12-20  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-2d12c9b1-85a9-4501-bae7-4491b844b441\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>Order_ID</th>\n",
+              "      <th>Product_Name</th>\n",
+              "      <th>Category</th>\n",
+              "      <th>Size</th>\n",
+              "      <th>Unit_Price_INR</th>\n",
+              "      <th>Quantity_Sold</th>\n",
+              "      <th>Stock_Remaining</th>\n",
+              "      <th>Order_Channel</th>\n",
+              "      <th>Order_Date</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>35</th>\n",
+              "      <td>36</td>\n",
+              "      <td>Donut</td>\n",
+              "      <td>Pastry</td>\n",
+              "      <td>Single</td>\n",
+              "      <td>72.0</td>\n",
+              "      <td>14.0</td>\n",
+              "      <td>30.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-18</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>36</th>\n",
+              "      <td>37</td>\n",
+              "      <td>Chocolate Truffle</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Medium</td>\n",
+              "      <td>780.0</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>4.0</td>\n",
+              "      <td>Online</td>\n",
+              "      <td>2026-12-19</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>37</th>\n",
+              "      <td>38</td>\n",
+              "      <td>Black Forest</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Small</td>\n",
+              "      <td>480.0</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>8.0</td>\n",
+              "      <td>Phone</td>\n",
+              "      <td>2026-12-19</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>38</th>\n",
+              "      <td>39</td>\n",
+              "      <td>Vanilla</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Small</td>\n",
+              "      <td>360.0</td>\n",
+              "      <td>3.0</td>\n",
+              "      <td>9.0</td>\n",
+              "      <td>Walk-in</td>\n",
+              "      <td>2026-12-20</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>39</th>\n",
+              "      <td>40</td>\n",
+              "      <td>Red Velvet</td>\n",
+              "      <td>Cake</td>\n",
+              "      <td>Large</td>\n",
+              "      <td>1250.0</td>\n",
+              "      <td>1.0</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>Online</td>\n",
+              "      <td>2026-12-20</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-2d12c9b1-85a9-4501-bae7-4491b844b441')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-2d12c9b1-85a9-4501-bae7-4491b844b441 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-2d12c9b1-85a9-4501-bae7-4491b844b441');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "repr_error": "0"
+            }
+          },
+          "metadata": {},
+          "execution_count": 60
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.isna().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 366
+        },
+        "id": "yv73RDDghHFx",
+        "outputId": "8e918b20-f2a5-4e20-8f92-9df8241df47f"
+      },
+      "execution_count": 61,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "Order_ID           0\n",
+              "Product_Name       0\n",
+              "Category           0\n",
+              "Size               0\n",
+              "Unit_Price_INR     2\n",
+              "Quantity_Sold      2\n",
+              "Stock_Remaining    2\n",
+              "Order_Channel      1\n",
+              "Order_Date         0\n",
+              "dtype: int64"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>0</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>Order_ID</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Product_Name</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Category</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Size</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Unit_Price_INR</th>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Quantity_Sold</th>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Stock_Remaining</th>\n",
+              "      <td>2</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Order_Channel</th>\n",
+              "      <td>1</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>Order_Date</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> int64</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 61
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.duplicated().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "uXSReaUHhPgJ",
+        "outputId": "a793c65e-dfa7-4cec-f7d3-d2d416bd3da2"
+      },
+      "execution_count": 62,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "np.int64(0)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 62
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"Product_Name\"].unique()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "vZfoDuxohUKp",
+        "outputId": "6596209d-4f65-4ceb-bca3-05633c783977"
+      },
+      "execution_count": 63,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "array(['Chocolate Truffle', 'Black Forest', 'Vanilla', 'Red Velvet',\n",
+              "       'Butterscotch', 'Pineapple', 'Cheesecake', 'Strawberry',\n",
+              "       'Chocolate Cupcake', 'Blueberry Muffin', 'Brownie', 'Donut'],\n",
+              "      dtype=object)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 63
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.describe()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 300
+        },
+        "id": "cu8CXx-Rht0W",
+        "outputId": "ac801356-81b9-4e08-ecb0-ff8990cbfa2f"
+      },
+      "execution_count": 64,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "        Order_ID  Unit_Price_INR  Quantity_Sold  Stock_Remaining\n",
+              "count  40.000000       38.000000      38.000000        38.000000\n",
+              "mean   20.500000      595.842105       4.157895        10.710526\n",
+              "std    11.690452      412.707836       4.541260         9.241235\n",
+              "min     1.000000       70.000000       1.000000         2.000000\n",
+              "25%    10.750000      126.250000       1.000000         4.000000\n",
+              "50%    20.500000      625.000000       2.000000         7.000000\n",
+              "75%    30.250000      900.000000       6.750000        15.500000\n",
+              "max    40.000000     1400.000000      15.000000        35.000000"
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-60b77e20-a5ca-46bb-b0fe-55685c6d19eb\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>Order_ID</th>\n",
+              "      <th>Unit_Price_INR</th>\n",
+              "      <th>Quantity_Sold</th>\n",
+              "      <th>Stock_Remaining</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>count</th>\n",
+              "      <td>40.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "      <td>38.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>mean</th>\n",
+              "      <td>20.500000</td>\n",
+              "      <td>595.842105</td>\n",
+              "      <td>4.157895</td>\n",
+              "      <td>10.710526</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>std</th>\n",
+              "      <td>11.690452</td>\n",
+              "      <td>412.707836</td>\n",
+              "      <td>4.541260</td>\n",
+              "      <td>9.241235</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>min</th>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>70.000000</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>2.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>25%</th>\n",
+              "      <td>10.750000</td>\n",
+              "      <td>126.250000</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>4.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>50%</th>\n",
+              "      <td>20.500000</td>\n",
+              "      <td>625.000000</td>\n",
+              "      <td>2.000000</td>\n",
+              "      <td>7.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>75%</th>\n",
+              "      <td>30.250000</td>\n",
+              "      <td>900.000000</td>\n",
+              "      <td>6.750000</td>\n",
+              "      <td>15.500000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>max</th>\n",
+              "      <td>40.000000</td>\n",
+              "      <td>1400.000000</td>\n",
+              "      <td>15.000000</td>\n",
+              "      <td>35.000000</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-60b77e20-a5ca-46bb-b0fe-55685c6d19eb')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-60b77e20-a5ca-46bb-b0fe-55685c6d19eb button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-60b77e20-a5ca-46bb-b0fe-55685c6d19eb');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 8,\n  \"fields\": [\n    {\n      \"column\": \"Order_ID\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 14.112797720989441,\n        \"min\": 1.0,\n        \"max\": 40.0,\n        \"num_unique_values\": 6,\n        \"samples\": [\n          40.0,\n          20.5,\n          30.25\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Unit_Price_INR\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 468.5759720269084,\n        \"min\": 38.0,\n        \"max\": 1400.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          595.8421052631579,\n          625.0,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Quantity_Sold\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 12.549124195796615,\n        \"min\": 1.0,\n        \"max\": 38.0,\n        \"num_unique_values\": 7,\n        \"samples\": [\n          38.0,\n          4.157894736842105,\n          6.75\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"Stock_Remaining\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 13.807604043187682,\n        \"min\": 2.0,\n        \"max\": 38.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          10.710526315789474,\n          7.0,\n          38.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 64
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"Unit_Price_INR\"].fillna(df[\"Unit_Price_INR\"].median(),inplace=True)\n",
+        "\n",
+        "df[\"Quantity_Sold\"].fillna(df[\"Quantity_Sold\"].median(),inplace=True)\n",
+        "\n",
+        "df[\"Stock_Remaining\"].fillna(df[\"Stock_Remaining\"].median(),inplace=True)\n",
+        "\n",
+        "df[\"Order_Channel\"].fillna(df[\"Order_Channel\"].mode()[0],inplace=True)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "vn_2C-hrisUA",
+        "outputId": "f1220ac9-eb9f-4f8e-b113-6dfefeb1ca33"
+      },
+      "execution_count": 65,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_401/1685002222.py:1: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.\n",
+            "The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.\n",
+            "\n",
+            "For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.\n",
+            "\n",
+            "\n",
+            "  df[\"Unit_Price_INR\"].fillna(df[\"Unit_Price_INR\"].median(),inplace=True)\n",
+            "/tmp/ipykernel_401/1685002222.py:3: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.\n",
+            "The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.\n",
+            "\n",
+            "For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.\n",
+            "\n",
+            "\n",
+            "  df[\"Quantity_Sold\"].fillna(df[\"Quantity_Sold\"].median(),inplace=True)\n",
+            "/tmp/ipykernel_401/1685002222.py:5: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.\n",
+            "The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.\n",
+            "\n",
+            "For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.\n",
+            "\n",
+            "\n",
+            "  df[\"Stock_Remaining\"].fillna(df[\"Stock_Remaining\"].median(),inplace=True)\n",
+            "/tmp/ipykernel_401/1685002222.py:7: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.\n",
+            "The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.\n",
+            "\n",
+            "For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.\n",
+            "\n",
+            "\n",
+            "  df[\"Order_Channel\"].fillna(df[\"Order_Channel\"].mode()[0],inplace=True)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"Total_Revenue\"]=(df[\"Unit_Price_INR\"]*df[\"Quantity_Sold\"])"
+      ],
+      "metadata": {
+        "id": "qet5sI4qjRvW"
+      },
+      "execution_count": 67,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"Total_Revenue\"].sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "-saHzwS0kRVd",
+        "outputId": "5a733d99-15df-4e52-ae34-c5d4e69049ec"
+      },
+      "execution_count": 68,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "np.float64(44298.0)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 68
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"Unit_Price_INR\"].max()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "EoOLGHOwkZKd",
+        "outputId": "e8c56f43-84af-40a4-8e3e-be405e37f498"
+      },
+      "execution_count": 69,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "1400.0"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 69
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "np.mean(df[\"Unit_Price_INR\"])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "q6GFiz_OkcZ0",
+        "outputId": "463ae562-9ce2-4676-e082-3266a8147926"
+      },
+      "execution_count": 70,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "np.float64(597.3)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 70
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "np.max(df[\"Unit_Price_INR\"])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "MMP1WP-TkvHN",
+        "outputId": "607af4d1-a551-400e-d06c-9ea14a56046b"
+      },
+      "execution_count": 71,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "1400.0"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 71
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "np.min(df[\"Unit_Price_INR\"])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "49gyBGP7kzEa",
+        "outputId": "1eecc981-119a-48a5-f514-2706fbe23672"
+      },
+      "execution_count": 72,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "70.0"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 72
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "np.std(df[\"Unit_Price_INR\"])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "oWph0BjBk3Ww",
+        "outputId": "b3a28c4a-b31b-4f3d-d7c9-2f049b0ae977"
+      },
+      "execution_count": 73,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "396.9805536799001"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 73
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.to_csv(\"cleaned_bakery_sales.csv\",index=False)"
+      ],
+      "metadata": {
+        "id": "1DLWusn2k8g2"
+      },
+      "execution_count": 75,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "RGH4iJunlApj"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
